@@ -23,7 +23,7 @@ jobs:
           node-version-file: package.json
           cache: npm
 
-      - name: Get latest stable n8n version
+      - name: Get latest n8n 2.x version (npm)
         id: n8n-version
         uses: actions/github-script@v7
         with:
@@ -92,4 +92,3 @@ jobs:
               - `npm ci`
           branch: deps/n8n/${{ steps.n8n-version.outputs.version }}
           sign-commits: true
-          reviewers: leo-scalingo,Frzk
