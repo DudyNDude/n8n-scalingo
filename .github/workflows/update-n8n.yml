@@ -25,27 +25,10 @@ jobs:
 
       - name: Get latest n8n 2.x version (npm)
         id: n8n-version
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const release = await github.rest.repos.getReleaseByTag({
-              owner: 'n8n-io',
-              repo: 'n8n',
-              tag: 'stable',
-            });
-
-            const target = release.data.target_commitish ?? '';
-            const body = release.data.body ?? '';
-            const version = target.match(/^release\/(\d+\.\d+\.\d+)$/)?.[1]
-              ?? body.match(/^## \[(\d+\.\d+\.\d+)\]/m)?.[1];
-
-            if (!version) {
-              core.setFailed(`Unable to determine stable n8n version from release ${release.data.html_url}`);
-              return;
-            }
-
-            core.info(`Latest stable n8n version is ${version}`);
-            core.setOutput('version', version);
+        run: |
+          version="$(npm view 'n8n@^2' version --json | node -e 'const v=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Array.isArray(v)?v[v.length-1]:v)')"
+          echo "Latest n8n 2.x on npm: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Check whether n8n changed
         id: n8n-change
